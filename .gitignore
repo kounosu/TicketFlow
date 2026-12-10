@@ -1,0 +1,35 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+!.env.testing.example
+/auth.json
+
+# Dependencies and generated frontend assets
+/vendor/
+/node_modules/
+/public/hot
+/public/build/
+/public/storage
+/.phpunit.cache/
+/.phpunit.result.cache
+/.venv/
+
+# Local runtime data (keep Laravel's directory markers)
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite-journal
+
+# Editor / temporary files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+~$*.xlsx
