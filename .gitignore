@@ -33,3 +33,6 @@
 .DS_Store
 Thumbs.db
 ~$*.xlsx
+
+# Windows Zone.Identifier
+*:Zone.Identifier
