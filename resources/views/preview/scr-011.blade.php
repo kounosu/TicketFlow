@@ -1,0 +1,14 @@
+@extends('layouts.preview')
+
+@section('title', '通知一覧')
+
+@section('content')
+<header class="page-header"><div><h1>通知一覧</h1><p>割当・コメント・状態変更・期限の通知を確認します。</p></div><div class="page-actions"><output id="notice-count" class="status status--red">未読 3件</output><button id="notice-read-all" class="button button--secondary" type="button" disabled>すべて既読</button></div></header>
+<section class="panel" aria-labelledby="notice-filter-title"><div class="panel__header"><h2 id="notice-filter-title">表示条件</h2></div><div class="panel__body"><div class="field field--4"><label for="notice-filter">既読フィルタ</label><select id="notice-filter" class="select" name="read" disabled><option value="all">すべて</option><option value="unread">未読</option><option value="read">既読</option></select></div></div></section>
+<section class="panel" aria-labelledby="notice-list-title"><div class="panel__header"><h2 id="notice-list-title">通知</h2><span class="muted">新しい順</span></div><div class="panel__body"><ul id="notice-list" class="notice-list">
+  <li class="notice-card notice-card--unread" data-notice-id="b14c1c48-9f2a-4fbf-a18b-000000000001"><span class="notice-icon" aria-hidden="true">割</span><div><div class="notice-card__meta"><span>担当割当</span><time datetime="2026-12-11T15:20:00+09:00">2026/12/11 15:20</time></div><h3>TF-000105 の担当者に設定されました</h3><p>「ログインできない」を確認してください。</p><a id="notice-detail" href="/preview/SCR-006">チケット詳細を見る</a></div><button id="notice-read" class="button button--small button--ghost" type="button" disabled>既読にする</button></li>
+  <li class="notice-card notice-card--unread" data-notice-id="b14c1c48-9f2a-4fbf-a18b-000000000002"><span class="notice-icon" aria-hidden="true">コ</span><div><div class="notice-card__meta"><span>新規コメント</span><time datetime="2026-12-11T14:35:00+09:00">2026/12/11 14:35</time></div><h3>担当チケットにコメントが追加されました</h3><p>チケットの内容を確認してください。</p><a class="notice-detail" href="/preview/SCR-006">チケット詳細を見る</a></div><button class="notice-read button button--small button--ghost" type="button" disabled>既読にする</button></li>
+  <li class="notice-card" data-notice-id="b14c1c48-9f2a-4fbf-a18b-000000000003"><span class="notice-icon" aria-hidden="true">期</span><div><div class="notice-card__meta"><span>期限通知</span><time datetime="2026-12-10T09:00:00+09:00">2026/12/10 09:00</time></div><h3>対応期限が近いチケットがあります</h3><p>現在の閲覧権限がない場合、詳細リンクは表示されません。</p></div></li>
+  </ul></div><x-preview.pagination id="notice-page" /></section>
+<section id="confirm-dialog" class="modal-preview" role="dialog" aria-modal="true" aria-labelledby="read-all-title"><div class="modal-preview__header"><h2 id="read-all-title">すべて既読にする</h2><span class="modal-label">静的ダイアログ例</span></div><div class="modal-preview__body">現在のページ以外も含め、すべての未読通知を既読にします。</div><div class="modal-preview__footer"><button id="confirm-cancel" class="button button--ghost" type="button" disabled>取消</button><button id="confirm-ok" class="button" type="button" disabled>既読にする</button></div></section>
+@endsection

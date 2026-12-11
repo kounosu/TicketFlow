@@ -1,0 +1,13 @@
+@extends('layouts.preview')
+
+@section('title', 'ユーザー一覧')
+
+@section('content')
+<header class="page-header"><div><h1>ユーザー一覧</h1><p>利用者のロールと有効状態を管理します。</p></div><a id="user-create" class="button" href="/preview/SCR-014">＋ 新規ユーザー</a></header>
+<section class="panel" aria-labelledby="user-search-title"><div class="panel__header"><h2 id="user-search-title">検索条件</h2></div><div class="panel__body" role="search"><div class="form-grid"><div class="field field--6"><label for="user-keyword">氏名・メール</label><input id="user-keyword" class="input" type="search" name="keyword" maxlength="100" placeholder="氏名またはメールアドレス" readonly></div><div class="field field--3"><label for="user-role-filter">ロール</label><select id="user-role-filter" class="select" name="role_id" disabled><option>すべて</option><option>一般ユーザー</option><option>対応担当者</option><option>管理者</option></select></div><div class="field field--3"><label for="user-active-filter">有効状態</label><select id="user-active-filter" class="select" name="active" disabled><option value="all">すべて</option><option value="1">有効</option><option value="0">無効</option></select></div></div><div class="button-row" style="margin-top: 16px"><button id="user-search" class="button" type="button" disabled>検索</button><a id="user-reset" class="button button--ghost" href="/preview/SCR-013">条件解除</a></div></div></section>
+<section class="panel" aria-labelledby="users-title"><div class="panel__header"><h2 id="users-title">ユーザー</h2><span class="muted">3件</span></div><div class="panel__body panel__body--flush table-scroll"><table id="user-table" class="data-table"><thead><tr><th>ID</th><th>氏名</th><th>メール</th><th>ロール</th><th>状態</th><th>更新日時</th><th>操作</th></tr></thead><tbody>
+  <tr data-user-id="1"><td>1</td><td>管理 太郎</td><td>admin@example.test</td><td>管理者</td><td><x-preview.status tone="green">有効</x-preview.status></td><td>2026/12/11 09:20</td><td><a id="user-edit" class="button button--small button--secondary" data-user-id="1" href="/preview/SCR-015">編集</a></td></tr>
+  <tr data-user-id="2"><td>2</td><td>佐藤 花子</td><td>sato@example.test</td><td>対応担当者</td><td><x-preview.status tone="green">有効</x-preview.status></td><td>2026/12/10 16:45</td><td><a class="user-edit button button--small button--secondary" data-user-id="2" href="/preview/SCR-015">編集</a></td></tr>
+  <tr data-user-id="3"><td>3</td><td>山田 太郎</td><td>yamada@example.test</td><td>一般ユーザー</td><td><x-preview.status>無効</x-preview.status></td><td>2026/12/09 11:30</td><td><a class="user-edit button button--small button--secondary" data-user-id="3" href="/preview/SCR-015">編集</a></td></tr>
+</tbody></table></div><x-preview.pagination id="user-page" /></section>
+@endsection
