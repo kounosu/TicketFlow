@@ -96,10 +96,12 @@ docker compose ps
 |---|---|
 | http://localhost:8080/ | Laravel標準画面 |
 | http://localhost:8080/up | Laravelヘルスチェック |
+| http://localhost:8080/preview/SCR-001 | 静的プレビュー（ログイン） |
+| http://localhost:8080/preview/SCR-018 | 静的プレビュー（エラー画面） |
 | http://localhost:8025/ | Mailpit UI |
 | http://localhost:5173/@vite/client | Vite/HMRクライアント確認 |
 
-PRE-02は未着手のため、`/preview/SCR-001`〜`SCR-018`は存在しない。通常の`/login`、`/tickets`等も未実装。MySQLにはLaravel標準Migrationを含めて一切適用しておらず、確認時のテーブル数は0。
+PRE-02の全18画面は`/preview/SCR-001`〜`/preview/SCR-018`で確認できる。`APP_ENV=local`かつ`PREVIEW_ENABLED=true`の場合だけ登録される静的な`Route::view`であり、通常の`/login`、`/tickets`等は未実装。フォーム送信、JavaScriptイベント、認証、認可、DB処理は実装していない。MySQLにはLaravel標準Migrationを含めて一切適用しておらず、PRE-01確認時のテーブル数は0。
 
 ### 日常操作
 
@@ -160,4 +162,6 @@ docker compose exec node npm ls --depth=0
 
 ### 初期構築実績
 
-2026-12-11にPRE-01を構築。Compose構文、全5サービスのhealthy、Laravel `/`・`/up`、MySQL接続・再起動後のvolume保持、Vite build/HMR、Mailpit UI・内部SMTP、Composer platform requirements、ホスト/コンテナ双方の書込権限を確認した。Migration、Seeder、業務処理、業務試験、PRE-02の静的画面は未実施。
+2026-12-11にPRE-01を構築。Compose構文、全5サービスのhealthy、Laravel `/`・`/up`、MySQL接続・再起動後のvolume保持、Vite build/HMR、Mailpit UI・内部SMTP、Composer platform requirements、ホスト/コンテナ双方の書込権限を確認した。PRE-01時点ではMigration、Seeder、業務処理、業務試験、PRE-02の静的画面は未実施。
+
+2026-12-11にPRE-02を構築。設計書の全18画面、共通レイアウト、素のCSS、ダミーデータ、ローカル限定の静的プレビューを追加した。全18URLのHTTP 200、Vite build、設計DOMキー、重複ID、実送信不可、非local／無効設定時のルート未登録を確認した。ブラウザ目視とコンソール確認は本人が実施する。
