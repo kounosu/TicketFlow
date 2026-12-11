@@ -12,12 +12,13 @@ Laravel × Vanilla JavaScript — 問い合わせ・チケット管理システ�
 4. `docs/07_開発ルール/CODING_STANDARDS.md` / `GIT_WORKFLOW.md` — 本人実装時の規約。
 5. `docs/05_テスト/` の開発チケット・テストケース。基盤準備とPhaseゲートを順番に確認。
 
-## 構成予定
+## 現在の構成
 
-PHP-FPM/Laravel + Nginx、Blade、Vanilla JS/Vite、MySQL LTS、Mailpit、Docker Compose、Git/GitHub、PHPUnit。Windows/WSL2のLinux側にソースを配置。PHP 8.5系/Laravel 13系は暫定候補で、構築時に最新互換安定版を確認・固定する。Node/MySQLはLTS。公開先は完成後に検討。
+PRE-01でPHP-FPM/Laravel、Nginx、MySQL LTS、Node/Vite、Mailpitの5サービスを構築済み。Dockerイメージは完全なバージョンタグとdigestで固定している。実測値と根拠は `docs/07_開発ルール/VERSIONS.md` を参照。
 
 ```text
 TicketFlow/
+├── .env.example                      # 秘密を含まない設定例
 ├── .gitignore                        # 秘密・生成物の除外
 ├── AGENTS.md                         # AI運用ルール
 ├── README.md                         # 本書
@@ -28,12 +29,12 @@ TicketFlow/
 │   ├── 04_詳細設計/                  # 1冊
 │   ├── 05_テスト/                    # 1冊（開発チケット含む）
 │   └── 07_開発ルール/                # 規約、手順、Codexプロンプト
-├── compose.yaml                      # 構築後
-├── docker/                           # 構築後
+├── compose.yaml                      # 5サービスの定義
+├── docker/{php,nginx,mysql}/         # コンテナ設定
 ├── app/                              # Laravel標準、本人が業務実装
 ├── database/                         # 標準Migration、本人が追加
-├── resources/{views,css,js}/          # 静的ひな型＋本人実装
-├── routes/                           # previewのみAI、業務は本人
+├── resources/{views,css,js}/         # Laravel標準＋空のViteエントリ
+├── routes/                           # Laravel標準ルートのみ
 └── tests/                            # 標準、本人が追加
 ```
 
@@ -50,30 +51,88 @@ TicketFlow/
 
 原本は上書きしていない。矛盾時は承認済み後続設計による具体化を優先し、要件の無断変更はしない。特に履歴はPhase3、監査はPhase5、添付はPhase4、通知はPhase6。DB設計のPhase1履歴・監査案は採用しない。一括重複IDは422。削除・復元のlock_version、ユーザー編集のupdated_at/edit_snapshotを画面にも反映。未確定事項は対象機能着手前に確認する。
 
-## 開発準備と起動
+## 開発環境の初期構築
 
-この配布物には設計書と規約だけが含まれる。まずSETUP.mdとCODEX_PROMPT.mdに従ってCodexにPRE-01/02の初期構築を依頼し、許可された作業範囲を確認する。構築前は以下のComposeコマンドを実行できない。
-
-構築後、初回はSETUP.mdの.env作成・依存導入・APP_KEY生成を行う。日常操作:
+前提はDocker EngineとDocker Compose plugin。リポジトリはWSL2/Ubuntu側へ配置する。以下はPRE-01で実際に確認した手順で、MigrationとSeederは実行しない。
 
 ```bash
-cd ~/workspace/TicketFlow
-docker compose up -d
-docker compose ps
-# 終了時（volumeを保持）
-docker compose stop
+cd /home/kouno/workspace2/TicketFlow
+cp .env.example .env
 ```
+
+`.env`の`HOST_UID`と`HOST_GID`を`id -u`、`id -g`の結果に合わせ、`DB_PASSWORD`と`MYSQL_ROOT_PASSWORD`をローカル専用値へ変更する。`.env`とAPP_KEYはGitへ追加しない。一度MySQLを初期化した後にパスワードだけを変更しても既存volumeへは反映されない。
+
+通常は次のコマンドでPHPイメージを構築する。
+
+```bash
+docker compose build app
+```
+
+確認環境ではDocker buildx pluginが未導入だったため、既存Dockerのlegacy builderを使って次のコマンドを実行した。buildxが利用できる環境ではこの指定は不要。
+
+```bash
+DOCKER_BUILDKIT=0 docker compose build app
+```
+
+依存関係はホストUID/GIDで生成する。`vendor`と`node_modules`は名前付きvolumeではなく、Git除外されたホストディレクトリである。
+
+```bash
+docker compose run --rm --no-deps --user "$(id -u):$(id -g)" app \
+  composer install --no-interaction --prefer-dist
+docker compose run --rm --no-deps node npm ci --ignore-scripts
+docker compose run --rm --no-deps node npm run build
+docker compose run --rm --no-deps --user "$(id -u):$(id -g)" app \
+  php artisan key:generate --force
+docker compose pull web db node mail
+docker compose up -d --no-build
+docker compose ps
+```
+
+`composer.json`から自動Migrationを含む`setup`と`post-create-project-cmd`を除外している。それでも、初期構築では`composer setup`やLaravel標準のセットアップコマンドを使わず、上記を個別に実行する。
+
+### 確認用URL
 
 | URL | 用途 |
 |---|---|
-| http://localhost:8080/preview/SCR-001 | 静的ログイン画面 |
-| http://localhost:8080/preview/SCR-004 | 静的ダッシュボード |
-| http://localhost:8080/preview/SCR-005 | 静的チケット一覧 |
-| http://localhost:8080/preview/SCR-018 | 静的エラー画面 |
-| http://localhost:8025/ | Mailpit（ローカル） |
-| http://localhost:5173/ | Vite開発用（通常はappのページを閲覧） |
+| http://localhost:8080/ | Laravel標準画面 |
+| http://localhost:8080/up | Laravelヘルスチェック |
+| http://localhost:8025/ | Mailpit UI |
+| http://localhost:5173/@vite/client | Vite/HMRクライアント確認 |
 
-すべてのSCR-001〜018の静的プレビューをlocal限定で用意する予定。実際の `/login`、`/tickets` 等は本人が作成するまで未実装。previewには実データを入力しない。DBはPhase0で空、業務Migrationなし。構築時にCodexは実際のバージョン・動作結果をREADMEに追記し、手順との差異を明示する。
+PRE-02は未着手のため、`/preview/SCR-001`〜`SCR-018`は存在しない。通常の`/login`、`/tickets`等も未実装。MySQLにはLaravel標準Migrationを含めて一切適用しておらず、確認時のテーブル数は0。
+
+### 日常操作
+
+```bash
+cd /home/kouno/workspace2/TicketFlow
+docker compose up -d --no-build
+docker compose ps
+docker compose logs --tail=100 web app db node mail
+docker compose stop
+```
+
+`docker compose down -v`はMySQLの名前付きvolumeを削除するため実行しない。依存関係をロックどおりに再作成する場合は次を使う。
+
+```bash
+docker compose run --rm --no-deps --user "$(id -u):$(id -g)" app \
+  composer install --no-interaction --prefer-dist
+docker compose run --rm --no-deps node npm ci --ignore-scripts
+docker compose run --rm --no-deps node npm run build
+```
+
+### 動作確認コマンド
+
+```bash
+docker compose config --quiet
+curl -fsS http://127.0.0.1:8080/up
+curl -fsS http://127.0.0.1:8025/
+curl -fsS http://127.0.0.1:5173/@vite/client
+docker compose exec --user "$(id -u):$(id -g)" app composer check-platform-reqs
+docker compose exec --user "$(id -u):$(id -g)" app php artisan db:show
+docker compose exec node npm ls --depth=0
+```
+
+`composer diagnose`は自己更新署名用の公開鍵が未登録という警告を返す。Composer 2.11.4自体はDockerビルド時に公式SHA-256で検証して固定しており、コンテナ内で`composer self-update`は行わない。
 
 ## ロードマップ
 
@@ -99,6 +158,6 @@ docker compose stop
 
 ローカル学習専用。実顧客・個人情報・秘密を登録しない。GitHubはprivate推奨。.env、APP_KEY、DBパスワード、ログ、DBダンプ、添付をコミットしない。公開・本番運用の安全要件は別途設計する。
 
-### 初期構築実績（Codexが構築後に追記）
+### 初期構築実績
 
-現時点: 未構築、バージョン確定・Docker起動・画面表示・DB疎通・業務試験は未実施。
+2026-12-11にPRE-01を構築。Compose構文、全5サービスのhealthy、Laravel `/`・`/up`、MySQL接続・再起動後のvolume保持、Vite build/HMR、Mailpit UI・内部SMTP、Composer platform requirements、ホスト/コンテナ双方の書込権限を確認した。Migration、Seeder、業務処理、業務試験、PRE-02の静的画面は未実施。
